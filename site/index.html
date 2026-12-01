@@ -1,0 +1,111 @@
+
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Min Ollama AI</title>
+<style>
+body {
+  background: #10131c;
+  color: white;
+  font-family: Arial;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  margin: 0;
+}
+.chat {
+  background: #20283a;
+  padding: 20px;
+  width: 90%;
+  max-width: 500px;
+  border-radius: 16px;
+}
+#messages {
+  height: 350px;
+  overflow-y: auto;
+}
+.msg {
+  padding: 12px;
+  margin: 8px 0;
+  background: #34415b;
+  border-radius: 10px;
+}
+.input {
+  display: flex;
+  gap: 8px;
+}
+input {
+  flex: 1;
+  min-width: 0;
+  padding: 12px;
+  border-radius: 8px;
+  border: none;
+}
+button {
+  background: #527ff5;
+  color: white;
+  border: none;
+  padding: 12px;
+  border-radius: 8px;
+}
+</style>
+</head>
+<body>
+
+<div class="chat">
+<h2>🤖 Min Ollama AI</h2>
+<div id="messages">
+<div class="msg">Hej! Jeg er din AI. Hvad vil du spørge om?</div>
+</div>
+
+<div class="input">
+<input id="message" placeholder="Skriv en besked...">
+<button onclick="sendMessage()">Send</button>
+</div>
+</div>
+
+<script>
+async function sendMessage() {
+  const input = document.getElementById("message");
+  const messages = document.getElementById("messages");
+  const text = input.value.trim();
+
+  if (!text) return;
+
+  const user = document.createElement("div");
+  user.className = "msg";
+  user.textContent = "Dig: " + text;
+  messages.appendChild(user);
+  input.value = "";
+
+  const answer = document.createElement("div");
+  answer.className = "msg";
+  answer.textContent = "AI tænker...";
+  messages.appendChild(answer);
+
+  try {
+    const response = await fetch("DIN_SERVER_URL/api/chat", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({
+        model: "llama3.2",
+        messages: [{role: "user", content: text}],
+        stream: false
+      })
+    });
+
+    const data = await response.json();
+    answer.textContent = "AI: " + data.message.content;
+  } catch (error) {
+    answer.textContent = "Kunne ikke kontakte AI-serveren.";
+  }
+
+  messages.scrollTop = messages.scrollHeight;
+}
+</script>
+
+</body>
+</html>
